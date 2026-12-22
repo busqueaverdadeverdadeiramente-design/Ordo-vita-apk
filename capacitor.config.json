@@ -1,0 +1,8 @@
+{
+  "appId": "com.alexsander.ordovita",
+  "appName": "Ordo & Vita",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
