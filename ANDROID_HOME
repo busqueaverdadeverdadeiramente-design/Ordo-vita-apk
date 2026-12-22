@@ -32,9 +32,11 @@ jobs:
           npx cap add android
           npx cap copy android
 
-      - name: Build Debug APK
+      - name: Accept SDK licenses and build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
