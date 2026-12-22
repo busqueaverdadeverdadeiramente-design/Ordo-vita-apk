@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Ordo &amp; Vita</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eceef2;
+      --text: #18181b;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1e3a8a;
+      --primary-fg: #ffffff;
+      --accent: #111827;
+      --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #232732;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2c313d;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --accent: #f9fafb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: var(--safe-top);
+      padding-bottom: calc(82px + var(--safe-bottom));
+      user-select: none;
+    }
+    [id*="netlify"], [class*="netlify"], iframe[src*="netlify"] {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg);
+      padding: 12px 16px 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .icon-group {
+      display: flex; gap: 6px; background: var(--surface-2);
+      padding: 4px; border-radius: 12px;
+    }
+    .icon-btn {
+      background: transparent; border: none; padding: 7px 9px;
+      border-radius: 9px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; color: var(--text);
+    }
+    .title-block { text-align: center; }
+    .title-block h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .title-block span { font-size: 12px; color: var(--text-muted); }
+    .week-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 4px; padding: 10px 10px 6px;
+    }
+    .day-pill {
+      flex: 1; background: var(--surface-2); border: 1.5px solid transparent;
+      border-radius: 12px; padding: 6px 2px; text-align: center; cursor: pointer;
+    }
+    .day-pill.active { background: var(--surface); border-color: var(--accent); font-weight: 700; }
+    .day-pill .dow { display: block; font-size: 11px; color: var(--text-muted); text-transform: lowercase; }
+    .day-pill .dom { display: block; font-size: 15px; margin-top: 2px; }
+    .container { padding: 8px 14px; max-width: 640px; margin: 0 auto; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 4px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .badge-count { background: var(--surface-2); padding: 2px 9px; border-radius: 999px; font-size: 12px; }
+    .card-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .card-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+    .habit-tag {
+      padding: 6px 12px; border-radius: 9px; color: #fff; font-weight: 600;
+      font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
+    }
+    .streak-pill {
+      background: var(--surface-2); padding: 4px 8px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .streak-pill.lit { color: #ea580c; }
+    .card-right { display: flex; align-items: center; gap: 10px; }
+    .progress-label { font-size: 13px; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+    .step-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1.5px dashed var(--border); background: var(--bg);
+      font-size: 18px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .step-btn.done { border-style: solid; color: #fff; }
+    .fab {
+      position: fixed; right: 18px; bottom: calc(78px + var(--safe-bottom));
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--accent); color: var(--bg); border: none;
+      font-size: 28px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22); cursor: pointer; z-index: 25;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+    }
+    .nav-item {
+      flex: 1; background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text-muted); font-size: 11px; font-weight: 500;
+    }
+    .nav-item.active { color: var(--text); font-weight: 700; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      background: var(--surface); width: 100%; max-width: 640px;
+      border-radius: 20px 20px 0 0; padding: 18px 16px calc(22px + var(--safe-bottom));
+      max-height: 90vh; overflow-y: auto;
+    }
+    .sheet-center { border-radius: 18px; margin: auto 14px; max-height: 86vh; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); font-size: 15px;
+    }
+    .btn {
+      padding: 11px 16px; border-radius: 11px; border: none; font-weight: 600;
+      font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-block { width: 100%; }
+    .color-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+    .color-dot.selected { border-color: var(--accent); transform: scale(1.08); }
+    .detail-box {
+      width: 148px; height: 148px; border-radius: 22px;
+      border: 4px solid var(--primary); margin: 14px auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; background: var(--surface);
+    }
+    .detail-fill { position: absolute; bottom: 0; left: 0; right: 0; opacity: 0.16; transition: height 0.25s ease; }
+    .detail-controls { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 12px 0; }
+    .round-btn { width: 46px; height: 46px; border-radius: 50%; border: none; font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .timeline-row { display: flex; border-bottom: 1px solid var(--border); min-height: 44px; }
+    .timeline-hour { width: 54px; font-size: 11px; color: var(--text-muted); padding: 6px 4px; flex-shrink: 0; }
+    .timeline-slot { flex: 1; padding: 4px 6px; display: flex; flex-direction: column; gap: 4px; }
+    .timeline-event { padding: 4px 10px; border-radius: 7px; color: #fff; font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+    .heat-cell { aspect-ratio: 1; border-radius: 4px; background: var(--surface-2); }
+    .report-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .reports-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: var(--bg); padding: 10px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      z-index: 99; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <header class="topbar">
+    <div class="icon-group">
+      <button class="icon-btn" onclick="switchView('reports')" title="Relatórios">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openBackupModal()" title="Exportar / Importar Histórico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+    <div class="title-block">
+      <h1 id="headerTitle">Hoje</h1>
+      <span id="headerSubtitle">Ordo &amp; Vita</span>
+    </div>
+    <div class="icon-group">
+      <button class="icon-btn" onclick="openPomodoro()" title="Temporizador">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar Tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="view-today" class="view active">
+    <div class="container">
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="section-header" onclick="toggleSection('habitsList')">
+        <span>&#9776; Hábitos diários</span>
+        <span class="badge-count" id="pendingHabitsCount">0</span>
+      </div>
+      <div id="habitsList"></div>
+      <div class="section-header" onclick="toggleSection('tasksList')">
+        <span>&#9745; Tarefas do dia</span>
+        <span class="badge-count" id="pendingTasksCount">0</span>
+      </div>
+      <div id="tasksList"></div>
+      <div class="section-header" onclick="toggleSection('completedList')">
+        <span>&#10004; Itens concluídos</span>
+        <span class="badge-count" id="completedCount">0</span>
+      </div>
+      <div id="completedList"></div>
+    </div>
+  </main>
+
+  <main id="view-journal" class="view">
+    <div class="container">
+      <div style="display:flex; gap:8px; margin:8px 0 12px;">
+        <input type="text" id="journalSearch" class="input" placeholder="Buscar no diário..." oninput="renderJournal()" />
+        <select id="journalFilterTag" class="input" style="max-width:150px;" onchange="renderJournal()">
+          <option value="all">Todas etiquetas</option>
+        </select>
+      </div>
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:14px;">
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <select id="newNoteTag" class="input">
+            <option value="Reflexão">Reflexão</option>
+            <option value="Estudo">Estudo</option>
+            <option value="Oração">Oração</option>
+            <option value="Gratidão">Gratidão</option>
+          </select>
+          <select id="newNoteMood" class="input">
+            <option value="Sereno">Sereno</option>
+            <option value="Focado">Focado</option>
+            <option value="Grato">Grato</option>
+            <option value="Cansado">Cansado</option>
+          </select>
+        </div>
+        <textarea id="newNoteText" class="input" rows="2" placeholder="Registrar nota ou exame do dia..."></textarea>
+        <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="addJournalNote()">Salvar no Diário</button>
+      </div>
+      <div id="journalFeed"></div>
+    </div>
+  </main>
+
+  <main id="view-calendar" class="view">
+    <div class="container">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0;">
+        <button class="btn btn-secondary" onclick="shiftDate(-1)">&lt;</button>
+        <strong id="calDateLabel">Hoje</strong>
+        <div>
+          <button class="btn btn-secondary" onclick="goToday()">Hoje</button>
+          <button class="btn btn-secondary" onclick="shiftDate(1)">&gt;</button>
+        </div>
+      </div>
+      <div id="timelineContainer" style="background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden;"></div>
+    </div>
+  </main>
+
+  <main id="view-reports" class="view">
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0;">
+        <h2 style="margin:0; font-size:17px;">Relatórios de Hábitos (28 dias)</h2>
+        <button class="btn btn-secondary" onclick="openBackupModal()">Backup JSON</button>
+      </div>
+      <div id="reportsGrid" class="reports-grid"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="exportReportPNG()">Salvar imagem (PNG)</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="exportJSON()">Exportar Histórico</button>
+      </div>
+    </div>
+  </main>
+
+  <button class="fab" onclick="openCreateChoice()" aria-label="Adicionar">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="today" onclick="switchView('today')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Hoje</span>
+    </button>
+    <button class="nav-item" data-view="journal" onclick="switchView('journal')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Diário</span>
+    </button>
+    <button class="nav-item" data-view="calendar" onclick="switchView('calendar')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Calendário</span>
+    </button>
+    <button class="nav-item" data-view="reports" onclick="switchView('reports')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+  <div id="modalChoice" class="modal-backdrop" onclick="closeModals(event)">
+    <div class="sheet">
+      <button class="btn btn-secondary btn-block" style="margin-bottom:10px; padding:16px; flex-direction:column;" onclick="openTaskModal()">
+        <strong style="font-size:16px;">Tarefa &#10004;</strong>
+        <span style="font-size:12px; color:var(--text-muted);">Crie uma atividade pontual para este dia</span>
+      </button>
+      <button class="btn btn-secondary btn-block" style="padding:16px; flex-direction:column;" onclick="openHabitModal()">
+        <strong style="font-size:16px;">Hábito &#127793;</strong>
+        <span style="font-size:12px; color:var(--text-muted);">Acompanhe uma atividade recorrente com meta</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="modalHabit" class="modal-backdrop" onclick="closeModals(event)">
+    <div class="sheet">
+      <h3 style="margin-top:0;">Novo Hábito</h3>
+      <div class="form-row">
+        <label>Sugestões rápidas</label>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="habitSuggestions"></div>
+      </div>
+      <div class="form-row">
+        <label>Nome</label>
+        <input type="text" id="habitName" class="input" placeholder="Ex.: Estudar Latim" />
+      </div>
+      <div class="form-row">
+        <label>Cor</label>
+        <div class="color-grid" id="colorPicker"></div>
+      </div>
+      <div style="display:flex; gap:8px;" class="form-row">
+        <div style="flex:1;">
+          <label>Meta diária</label>
+          <input type="number" id="habitTarget" class="input" value="1" min="1" />
+        </div>
+        <div style="flex:1;">
+          <label>Unidade</label>
+          <input type="text" id="habitUnit" class="input" value="vez" placeholder="paginas, min, vez" />
+        </div>
+        <div style="flex:1;">
+          <label>Horário</label>
+          <input type="time" id="habitTime" class="input" value="08:00" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="hideAllModals()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveHabit()">Salvar Hábito</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalTask" class="modal-backdrop" onclick="closeModals(event)">
+    <div class="sheet">
+      <h3 style="margin-top:0;">Nova Tarefa</h3>
+      <div class="form-row">
+        <label>Descrição da tarefa</label>
+        <input type="text" id="taskTitle" class="input" placeholder="Ex.: Revisar fichamento de Aristóteles" />
+      </div>
+      <div class="form-row">
+        <label>Horário no calendário</label>
+        <input type="time" id="taskTime" class="input" value="16:00" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="hideAllModals()">Cancelar</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveTask()">Salvar Tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalDetail" class="modal-backdrop" onclick="closeModals(event)">
+    <div class="sheet sheet-center">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="detailTitle" style="margin:0;">Hábito</h3>
+        <button class="btn btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteCurrentHabit()">Excluir</button>
+      </div>
+      <div class="detail-box" id="detailBox">
+        <div class="detail-fill" id="detailFill"></div>
+        <strong id="detailValueText" style="font-size:20px; z-index:1;">0</strong>
+        <span id="detailTargetText" style="font-size:12px; color:var(--text-muted); z-index:1;">Meta: 1</span>
+      </div>
+      <div class="detail-controls">
+        <button class="round-btn btn-secondary" onclick="adjustDetail(-1)">-
